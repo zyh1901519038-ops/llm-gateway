@@ -1,0 +1,109 @@
+{
+  "generated_at": "2026-12-03T02:46:26+00:00",
+  "python": "3.12.14",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "requests_per_scenario": 48,
+  "concurrency": 12,
+  "cache_warmup_requests": 6,
+  "scenarios": {
+    "baseline_direct": {
+      "total_requests": 48,
+      "successful_requests": 48,
+      "status_counts": {
+        "200": 48
+      },
+      "cache_counts": {
+        "BYPASS": 48
+      },
+      "provider_counts": {
+        "primary-gpt4o": 48
+      },
+      "cache_hit_rate": 0.0,
+      "fallback_count": 0,
+      "fallback_requests": 0,
+      "fallback_recovery_rate": 0.0,
+      "status_429_count": 0,
+      "rate_limited_count": 0,
+      "p50_latency_ms": 129.6830499995849,
+      "p95_latency_ms": 137.72821500033388,
+      "duration_sec": 0.5688270999999077,
+      "requests_per_second": 84.38416524108608
+    },
+    "dual_layer_cache": {
+      "total_requests": 48,
+      "successful_requests": 48,
+      "status_counts": {
+        "200": 48
+      },
+      "cache_counts": {
+        "HIT-EXACT": 24,
+        "HIT-SEMANTIC": 24
+      },
+      "provider_counts": {
+        "primary-gpt4o": 48
+      },
+      "cache_hit_rate": 1.0,
+      "fallback_count": 0,
+      "fallback_requests": 0,
+      "fallback_recovery_rate": 0.0,
+      "status_429_count": 0,
+      "rate_limited_count": 0,
+      "p50_latency_ms": 1.981450001039775,
+      "p95_latency_ms": 2.471160000004602,
+      "duration_sec": 0.10067680000065593,
+      "requests_per_second": 476.77319898613456
+    },
+    "primary_outage": {
+      "total_requests": 48,
+      "successful_requests": 48,
+      "status_counts": {
+        "200": 48
+      },
+      "cache_counts": {
+        "BYPASS": 48
+      },
+      "provider_counts": {
+        "backup-deepseek": 48
+      },
+      "cache_hit_rate": 0.0,
+      "fallback_count": 3,
+      "fallback_requests": 3,
+      "fallback_recovery_rate": 1.0,
+      "status_429_count": 0,
+      "rate_limited_count": 0,
+      "p50_latency_ms": 89.88344999943365,
+      "p95_latency_ms": 175.22852499978382,
+      "duration_sec": 1.068974799998614,
+      "requests_per_second": 44.902835876077006,
+      "latency_source": "gateway trace",
+      "pre_open_fallback_p50_ms": 218.9421000002767,
+      "post_open_p50_ms": 91.86030000091705,
+      "primary_attempts": 3,
+      "primary_circuit_state": "OPEN"
+    },
+    "rate_limit_burst": {
+      "total_requests": 48,
+      "successful_requests": 5,
+      "status_counts": {
+        "200": 5,
+        "429": 43
+      },
+      "cache_counts": {
+        "BYPASS": 48
+      },
+      "provider_counts": {
+        "primary-gpt4o": 5
+      },
+      "cache_hit_rate": 0.0,
+      "fallback_count": 0,
+      "fallback_requests": 0,
+      "fallback_recovery_rate": 0.0,
+      "status_429_count": 43,
+      "rate_limited_count": 43,
+      "p50_latency_ms": 141.60489999994752,
+      "p95_latency_ms": 142.54887999959465,
+      "duration_sec": 0.1470164999991539,
+      "requests_per_second": 326.4939649649954
+    }
+  }
+}
