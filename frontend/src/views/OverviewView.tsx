@@ -108,7 +108,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
     !p.chaos.enabled;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* 6 Compact KPI Cards */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
         <KpiCard
@@ -213,7 +213,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     key={provider.name}
                     className="transition-colors hover:bg-[#F8FAFC]"
                   >
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-2.5">
                       <div className="font-mono font-medium text-[#0F172A]">
                         {provider.name}
                       </div>
@@ -222,18 +222,18 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                         <span className="uppercase">{provider.mode}</span>
                       </div>
                     </td>
-                    <td className="px-3 py-3 font-mono tabular-nums text-[#475569]">
+                    <td className="px-3 py-2.5 font-mono tabular-nums text-[#475569]">
                       P{provider.priority} / W{provider.weight}
                     </td>
-                    <td className="px-3 py-3">
+                    <td className="px-3 py-2.5">
                       <CircuitBadge state={provider.circuit_state} />
                     </td>
-                    <td className="px-3 py-3 font-mono tabular-nums text-[#0F172A]">
+                    <td className="px-3 py-2.5 font-mono tabular-nums text-[#0F172A]">
                       {provider.ewma_latency_ms !== null
                         ? formatMs(provider.ewma_latency_ms)
                         : `${provider.base_latency_ms} ms (base)`}
                     </td>
-                    <td className="px-3 py-3 font-mono tabular-nums text-[#475569]">
+                    <td className="px-3 py-2.5 font-mono tabular-nums text-[#475569]">
                       <span
                         className={
                           provider.failures > 0
@@ -250,7 +250,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                         </span>
                       )}
                     </td>
-                    <td className="px-3 py-3">
+                    <td className="px-3 py-2.5">
                       {chaosActive ? (
                         <span className="inline-flex items-center gap-1 rounded border border-rose-200 bg-rose-50 px-2 py-0.5 font-mono text-[11px] text-rose-700">
                           {provider.chaos.force_status
@@ -270,7 +270,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                         </span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-4 py-2.5 text-right">
                       <div className="inline-flex items-center gap-1.5">
                         <button
                           type="button"

@@ -348,7 +348,7 @@ export const TracesView: React.FC<TracesViewProps> = ({
         <div
           role="dialog"
           aria-label="Trace Detail Drawer"
-          className="fixed inset-y-0 right-0 z-40 flex w-full max-w-lg flex-col border-l border-[#E2E8F0] bg-white shadow-lg"
+          className="fixed top-12 bottom-0 right-0 z-40 flex w-full max-w-lg flex-col border-l border-[#E2E8F0] bg-white shadow-lg"
         >
           <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-3.5">
             <div>

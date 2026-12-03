@@ -15,12 +15,12 @@ export const TimeSeriesChart: React.FC<TimeSeriesChartProps> = ({
 }) => {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
-  const width = 760;
-  const height = 200;
+  const width = 1080;
+  const height = 180;
   const padLeft = 36;
   const padRight = 16;
-  const padTop = 16;
-  const padBottom = 28;
+  const padTop = 14;
+  const padBottom = 26;
   const plotW = width - padLeft - padRight;
   const plotH = height - padTop - padBottom;
 
@@ -30,7 +30,7 @@ export const TimeSeriesChart: React.FC<TimeSeriesChartProps> = ({
   );
   const count = Math.max(1, buckets.length);
   const slotW = plotW / count;
-  const barW = Math.max(4, Math.min(18, slotW * 0.62));
+  const barW = Math.max(6, Math.min(24, slotW * 0.56));
 
   const yTicks = [0, Math.round(maxReq / 2), maxReq];
 
@@ -83,7 +83,7 @@ export const TimeSeriesChart: React.FC<TimeSeriesChartProps> = ({
       <div className="relative w-full overflow-x-auto">
         <svg
           viewBox={`0 0 ${width} ${height}`}
-          className="h-[200px] w-full min-w-[520px] select-none"
+          className="h-[180px] w-full min-w-[520px] select-none"
           role="img"
           aria-label="Hourly request volume and cache hits chart"
         >
