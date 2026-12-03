@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: aegis-llm-gateway
+    env: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: PUBLIC_DEMO_MODE
+        value: "true"
+      - key: SEED_DEMO_DATA
+        value: "true"
+      - key: GATEWAY_DB_PATH
+        value: /app/data/gateway.db
