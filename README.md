@@ -1,10 +1,13 @@
 ﻿# Aegis 大模型 API 网关（Aegis LLM Gateway）
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Render%20%E5%9C%A8%E7%BA%BF%E4%BD%93%E9%AA%8C-10B981?logo=render&logoColor=white)](https://aegis-llm-gateway-m7kg.onrender.com)
 [![CI](https://github.com/zyh1901519038-ops/llm-gateway/actions/workflows/ci.yml/badge.svg)](https://github.com/zyh1901519038-ops/llm-gateway/actions/workflows/ci.yml)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=0F172A)](https://react.dev/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-4F46E5.svg)](LICENSE)
+
+> **公网在线体验（无需 API Key，开箱即用）**：[https://aegis-llm-gateway-m7kg.onrender.com](https://aegis-llm-gateway-m7kg.onrender.com)（Render Free 实例空闲休眠后首次访问约需 15~30 秒冷启动）
 
 **Aegis LLM Gateway** 是一款面向生产场景的 OpenAI 兼容大模型流量控制平面，基于 **FastAPI**、**纯 NumPy 双层语义缓存**、**SQLite（WAL 模式）** 与 **React 18 + TypeScript** 可观测控制台构建。它部署在业务应用与多家上游 LLM 服务商之间，提供多租户配额管控、毫秒级重复与近似提问缓存吸收、三态熔断器故障隔离与自动 Fallback 转移，以及全链路实时路由决策审计。
 
