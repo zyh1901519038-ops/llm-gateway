@@ -4,19 +4,39 @@ from .db import Database
 from .providers import SPECS
 
 DEMO_KEYS = (
-    ("demo-prod", "sk-gw-demo-prod", "Production", 120, 80000, 50.0),
-    ("demo-dev", "sk-gw-demo-dev", "Development", 60, 40000, 15.0),
-    ("demo-tight", "sk-gw-demo-tight", "Rate-limit demo", 5, 2000, 0.05),
+    ("demo-prod", "sk-gw-demo-prod", "生产环境", 120, 80000, 50.0),
+    ("demo-dev", "sk-gw-demo-dev", "开发环境", 60, 40000, 15.0),
+    ("demo-tight", "sk-gw-demo-tight", "限流演示", 5, 2000, 0.05),
 )
 
-PROMPTS = (
-    "Explain SQLite WAL mode.",
-    "How does semantic caching work?",
-    "How does a circuit breaker recover?",
-    "Explain rate limiting with a token bucket.",
-    "如何使用异步并发？",
-    "How should I measure gateway TTFT?",
+DEMO_QA = (
+    (
+        "请解释 SQLite 的 WAL 模式及其并发读写优势。",
+        "SQLite WAL 模式将写入追加至独立的预写日志，使读取方无需阻塞即可持续访问一致性快照，显著提升网关高并发落盘追踪日志时的吞吐能力。",
+    ),
+    (
+        "大模型网关的双层语义缓存是如何工作的？",
+        "网关先通过 SHA-256 哈希实现 O(1) 精确命中（HIT-EXACT），未命中时再以纯 NumPy 字符与词元 n-gram 余弦相似度匹配近似提问（HIT-SEMANTIC），将 P50 延迟压缩至 2ms 以内。",
+    ),
+    (
+        "请解释上游故障后熔断器是如何自动恢复的？",
+        "熔断器在上游连续失败达到阈值后进入 OPEN 状态快速失败；冷却期满后切换至 HALF_OPEN 状态放行少量探测请求，探测全部成功即自动恢复为 CLOSED。",
+    ),
+    (
+        "请说明令牌桶限流算法如何同时控制 RPM 与 TPM？",
+        "网关为每个虚拟密钥维护独立的请求数（RPM）与令牌数（TPM）双令牌桶，请求前预扣估算额度并在流式响应结束后精确核销，超限时返回 HTTP 429 与 Retry-After。",
+    ),
+    (
+        "如何使用异步并发与信号量控制网关上游压测？",
+        "通过 asyncio 异步 I/O 重叠网络等待时间，并结合 Semaphore 限制最大并发度，配合显式超时控制与任务取消传播，可在单进程内稳定压测高并发 LLM 流量。",
+    ),
+    (
+        "如何准确度量 LLM 网关的 TTFT 首字延迟与端到端 P95？",
+        "网关在接收请求时启动高精度单调计时器，在首个 SSE content 增量块到达时记录 TTFT，并在完整流式响应结束后落盘端到端耗时以统计 P50/P95 分位数。",
+    ),
 )
+
+PROMPTS = tuple(question for question, _ in DEMO_QA)
 
 
 def seed(db: Database, demo_keys: bool, demo_traces: bool):
@@ -104,12 +124,10 @@ def seed(db: Database, demo_keys: bool, demo_traces: bool):
                         "saved_cost_usd": cost if cached else 0,
                         "fallback_count": int(fallback),
                         "attempts": attempts,
-                        "request_preview": PROMPTS[index % len(PROMPTS)],
+                        "request_preview": DEMO_QA[index % len(DEMO_QA)][0],
                         "response_preview": ""
                         if blocked
-                        else (
-                            "Measure the gateway request time and track upstream behavior under load."
-                        ),
+                        else DEMO_QA[index % len(DEMO_QA)][1],
                         "error_code": "rpm_limit_exceeded" if blocked else None,
                     }
                 )

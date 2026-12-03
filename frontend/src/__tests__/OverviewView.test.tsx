@@ -14,23 +14,23 @@ describe("OverviewView", () => {
       <OverviewView overview={mockOverview} loading={false} onRefresh={vi.fn()} />
     );
 
-    expect(screen.getByText("Total Requests & Success Rate")).toBeInTheDocument();
+    expect(screen.getByText("总请求量与成功率")).toBeInTheDocument();
     expect(screen.getByText("60")).toBeInTheDocument();
-    expect(screen.getByText(/90\.0% OK/)).toBeInTheDocument();
+    expect(screen.getByText(/成功率 90\.0%/)).toBeInTheDocument();
 
-    expect(screen.getByText("Latency (P50 / P95 / TTFT)")).toBeInTheDocument();
+    expect(screen.getByText("响应延迟（P50 / P95 / TTFT）")).toBeInTheDocument();
     expect(screen.getByText("122 ms / 252 ms")).toBeInTheDocument();
 
-    expect(screen.getByText("Cache Hit Rate (Exact + Semantic)")).toBeInTheDocument();
+    expect(screen.getByText("缓存命中率（精确 + 语义）")).toBeInTheDocument();
     expect(screen.getByText("30.0%")).toBeInTheDocument();
 
-    expect(screen.getByText("Failover Recovery Count")).toBeInTheDocument();
+    expect(screen.getByText("故障转移恢复次数")).toBeInTheDocument();
     expect(screen.getByText("12 / 12")).toBeInTheDocument();
 
-    expect(screen.getByText("Total Cost & Cache Savings")).toBeInTheDocument();
+    expect(screen.getByText("累计成本与缓存节省")).toBeInTheDocument();
     expect(screen.getByText("$0.0412")).toBeInTheDocument();
 
-    expect(screen.getByText("Rate-Limited / Budget Blocked")).toBeInTheDocument();
+    expect(screen.getByText("限流 / 预算拦截次数")).toBeInTheDocument();
     expect(screen.getAllByText("6").length).toBeGreaterThanOrEqual(1);
   });
 
@@ -40,7 +40,7 @@ describe("OverviewView", () => {
     );
 
     const chart = screen.getByRole("img", {
-      name: /hourly request volume and cache hits chart/i,
+      name: /每小时请求量与缓存命中趋势图/,
     });
     expect(chart).toBeInTheDocument();
     expect(chart.tagName.toLowerCase()).toBe("svg");
@@ -55,9 +55,9 @@ describe("OverviewView", () => {
     expect(screen.getByText("backup-deepseek")).toBeInTheDocument();
     expect(screen.getByText("fast-mini")).toBeInTheDocument();
 
-    expect(screen.getByText("CLOSED")).toBeInTheDocument();
-    expect(screen.getByText("OPEN")).toBeInTheDocument();
-    expect(screen.getByText("HALF_OPEN")).toBeInTheDocument();
+    expect(screen.getByText("正常闭合")).toBeInTheDocument();
+    expect(screen.getByText("熔断打开")).toBeInTheDocument();
+    expect(screen.getByText("半开探测")).toBeInTheDocument();
     expect(screen.getByText("HTTP 502")).toBeInTheDocument();
   });
 
@@ -79,7 +79,7 @@ describe("OverviewView", () => {
       />
     );
 
-    const injectButtons = screen.getAllByRole("button", { name: /inject 502/i });
+    const injectButtons = screen.getAllByRole("button", { name: /注入 502/ });
     await user.click(injectButtons[0]);
 
     await waitFor(() => {
@@ -93,7 +93,7 @@ describe("OverviewView", () => {
     });
 
     const resetButtons = screen.getAllByRole("button", {
-      name: /reset circuit/i,
+      name: /重置熔断/,
     });
     await user.click(resetButtons[1]);
 

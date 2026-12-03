@@ -32,11 +32,17 @@ const NAV_ITEMS: Array<{
   label: string;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
-  { id: "overview", label: "Overview", icon: Activity },
-  { id: "chaos-lab", label: "Chaos Lab", icon: FlaskConical },
-  { id: "traces", label: "Request Traces", icon: ListTree },
-  { id: "keys-policies", label: "Keys & Policies", icon: KeyRound },
+  { id: "overview", label: "总览大盘", icon: Activity },
+  { id: "chaos-lab", label: "混沌演练台", icon: FlaskConical },
+  { id: "traces", label: "请求审计", icon: ListTree },
+  { id: "keys-policies", label: "密钥与策略", icon: KeyRound },
 ];
+
+const POLICY_LABELS: Record<string, string> = {
+  priority: "优先级 (priority)",
+  weighted: "权重分流 (weighted)",
+  lowest_latency: "最低延迟 (EWMA)",
+};
 
 export const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<NavTab>("overview");
@@ -91,7 +97,7 @@ export const App: React.FC = () => {
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 text-[#4F46E5]" />
             <span className="text-sm font-semibold tracking-tight text-[#0F172A]">
-              Aegis LLM Gateway
+              Aegis 大模型 API 网关
             </span>
           </div>
 
@@ -100,7 +106,7 @@ export const App: React.FC = () => {
           {/* Live Health Dot */}
           <span
             className="inline-flex items-center gap-1.5 text-xs text-[#475569]"
-            title="Gateway health status"
+            title="网关健康状态"
           >
             <span
               className={`h-2 w-2 rounded-full ${
@@ -111,24 +117,28 @@ export const App: React.FC = () => {
                   : "bg-slate-300"
               }`}
             />
-            <span className="font-mono text-[11px] uppercase">
-              {health?.status ?? "connecting"}
+            <span className="text-[11px] font-medium">
+              {health?.status === "ok"
+                ? "运行正常"
+                : health?.status === "degraded"
+                ? "服务降级"
+                : "连接中"}
             </span>
           </span>
 
           {health?.public_demo_mode && (
             <span className="hidden rounded border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-medium text-[#4F46E5] sm:inline-flex">
-              Public Demo Mode
+              公共演示模式
             </span>
           )}
         </div>
 
         <div className="flex items-center gap-2.5">
           {routing && (
-            <span className="hidden items-center gap-1 rounded border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-0.5 font-mono text-[11px] text-[#475569] md:inline-flex">
-              policy:{" "}
-              <strong className="font-semibold text-[#0F172A]">
-                {routing.policy}
+            <span className="hidden items-center gap-1 rounded border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-0.5 text-[11px] text-[#475569] md:inline-flex">
+              路由策略：
+              <strong className="font-mono font-semibold text-[#0F172A]">
+                {POLICY_LABELS[routing.policy] ?? routing.policy}
               </strong>
             </span>
           )}
@@ -144,7 +154,7 @@ export const App: React.FC = () => {
                 refreshing ? "animate-spin" : ""
               }`}
             />
-            Refresh
+            刷新
           </button>
         </div>
       </header>
@@ -152,7 +162,7 @@ export const App: React.FC = () => {
       {/* Body: Fixed Left Sidebar + Main Content */}
       <div className="flex flex-1">
         <aside className="w-52 shrink-0 border-r border-[#E2E8F0] bg-white px-2.5 py-4">
-          <nav aria-label="Primary Navigation" className="space-y-1">
+          <nav aria-label="主导航" className="space-y-1">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const isActive = activeTab === item.id;
@@ -179,9 +189,9 @@ export const App: React.FC = () => {
           </nav>
 
           <div className="mt-6 border-t border-[#E2E8F0] px-3 pt-4 text-[11px] text-[#64748B]">
-            <div className="font-medium text-[#475569]">Control Plane</div>
+            <div className="font-medium text-[#475569]">控制平面</div>
             <div className="mt-1 font-mono tabular-nums">
-              {providers.length} providers · {keys.length} keys
+              {providers.length} 个上游 · {keys.length} 个密钥
             </div>
           </div>
         </aside>

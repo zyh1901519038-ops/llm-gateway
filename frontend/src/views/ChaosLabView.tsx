@@ -32,10 +32,16 @@ interface ChaosLabViewProps {
 }
 
 const DEMO_KEYS = [
-  { label: "sk-gw-demo-prod (Production · 120 RPM)", value: "sk-gw-demo-prod" },
-  { label: "sk-gw-demo-dev (Development · 60 RPM)", value: "sk-gw-demo-dev" },
-  { label: "sk-gw-demo-tight (Rate-limit demo · 5 RPM)", value: "sk-gw-demo-tight" },
+  { label: "sk-gw-demo-prod（生产环境 · 120 RPM）", value: "sk-gw-demo-prod" },
+  { label: "sk-gw-demo-dev（开发环境 · 60 RPM）", value: "sk-gw-demo-dev" },
+  { label: "sk-gw-demo-tight（限流演示 · 5 RPM）", value: "sk-gw-demo-tight" },
 ];
+
+const LOAD_SCENARIO_LABELS: Record<LoadTestScenario, string> = {
+  mixed_cache: "混合缓存压测 (mixed_cache)",
+  failover: "故障转移压测 (failover)",
+  rate_limit: "限流拦截压测 (rate_limit)",
+};
 
 const MODEL_ROUTES = [
   "gpt-4o-route",
@@ -60,38 +66,37 @@ interface ScenarioChip {
 const SCENARIO_CHIPS: ScenarioChip[] = [
   {
     id: "standard",
-    label: "Standard Query",
+    label: "标准问答请求",
     apiKey: "sk-gw-demo-prod",
     model: "gpt-4o-route",
-    prompt: "Explain how a circuit breaker recovers after upstream failures.",
+    prompt: "请解释一下上游故障后熔断器是如何恢复的？",
     bypassCache: false,
     stream: false,
   },
   {
     id: "semantic",
-    label: "Paraphrased Query (Semantic Cache)",
+    label: "语义缓存命中（改写提问）",
     apiKey: "sk-gw-demo-prod",
     model: "gpt-4o-route",
-    prompt:
-      "Please describe how a circuit breaker recovers after repeated upstream failures.",
+    prompt: "能否详细说明一下上游故障后熔断器是如何恢复的？",
     bypassCache: false,
     stream: false,
   },
   {
     id: "tight-429",
-    label: "Tight Key Burst (429)",
+    label: "窄配额限流触发（429）",
     apiKey: "sk-gw-demo-tight",
     model: "gpt-4o-route",
-    prompt: "Explain token bucket rate limiting for API requests.",
+    prompt: "请解释令牌桶限流算法如何保护 API 请求配额？",
     bypassCache: true,
     stream: false,
   },
   {
     id: "failover",
-    label: "Outage Failover Test",
+    label: "主节点宕机故障转移",
     apiKey: "sk-gw-demo-prod",
     model: "gpt-4o-route",
-    prompt: "Explain weighted provider routing and automatic failover.",
+    prompt: "请介绍加权多上游路由与自动 Fallback 故障转移机制。",
     bypassCache: true,
     stream: false,
     injectPrimary502: true,
@@ -108,7 +113,7 @@ export const ChaosLabView: React.FC<ChaosLabViewProps> = ({
   const [stream, setStream] = useState(false);
   const [bypassCache, setBypassCache] = useState(false);
   const [prompt, setPrompt] = useState(
-    "Explain how a circuit breaker recovers after upstream failures."
+    "请解释一下上游故障后熔断器是如何恢复的？"
   );
   const [sending, setSending] = useState(false);
   const [streamPreview, setStreamPreview] = useState("");
@@ -175,7 +180,7 @@ export const ChaosLabView: React.FC<ChaosLabViewProps> = ({
       setChatResult(result);
       await onDataChanged();
     } catch (err) {
-      setChatError(err instanceof Error ? err.message : "Chat request failed");
+      setChatError(err instanceof Error ? err.message : "对话请求失败");
     } finally {
       setSending(false);
     }
@@ -218,11 +223,11 @@ export const ChaosLabView: React.FC<ChaosLabViewProps> = ({
         error_rate: Number(errorRate) || 0,
         enabled: true,
       });
-      setChaosMessage(`Updated fault profile for ${selectedProvider}`);
+      setChaosMessage(`已更新 ${selectedProvider} 的混沌故障配置`);
       await onDataChanged();
     } catch (err) {
       setChaosMessage(
-        err instanceof Error ? err.message : "Failed to update chaos"
+        err instanceof Error ? err.message : "更新混沌故障配置失败"
       );
     } finally {
       setChaosBusy(false);
@@ -234,11 +239,11 @@ export const ChaosLabView: React.FC<ChaosLabViewProps> = ({
     setChaosMessage(null);
     try {
       await resetProviderCircuit(selectedProvider);
-      setChaosMessage(`Circuit reset to CLOSED for ${selectedProvider}`);
+      setChaosMessage(`已将 ${selectedProvider} 的熔断器重置为正常闭合状态`);
       await onDataChanged();
     } catch (err) {
       setChaosMessage(
-        err instanceof Error ? err.message : "Failed to reset circuit"
+        err instanceof Error ? err.message : "重置熔断器失败"
       );
     } finally {
       setChaosBusy(false);
@@ -259,7 +264,7 @@ export const ChaosLabView: React.FC<ChaosLabViewProps> = ({
       setLoadResult(result);
       await onDataChanged();
     } catch (err) {
-      setLoadError(err instanceof Error ? err.message : "Load test failed");
+      setLoadError(err instanceof Error ? err.message : "异步压测执行失败");
     } finally {
       setLoadRunning(false);
     }
@@ -273,11 +278,11 @@ export const ChaosLabView: React.FC<ChaosLabViewProps> = ({
           <div className="mb-3 flex items-center justify-between">
             <div>
               <h3 className="text-sm font-semibold text-[#0F172A]">
-                Live OpenAI Chat Tester
+                在线 OpenAI 对话测试台
               </h3>
               <p className="text-xs text-[#64748B]">
-                Send live requests to <code className="font-mono">/v1/chat/completions</code>{" "}
-                and inspect gateway routing headers
+                向 <code className="font-mono">/v1/chat/completions</code>{" "}
+                发送实时请求并检视网关路由与缓存诊断头
               </p>
             </div>
             <Sparkles className="h-4 w-4 text-[#4F46E5]" />
@@ -302,10 +307,10 @@ export const ChaosLabView: React.FC<ChaosLabViewProps> = ({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <label className="block">
               <span className="mb-1 block text-[11px] font-medium text-[#475569]">
-                Virtual API Key
+                虚拟 API Key
               </span>
               <select
-                aria-label="Virtual API Key"
+                aria-label="虚拟 API Key"
                 value={apiKey}
                 onChange={(e) => setApiKey(e.target.value)}
                 className="w-full rounded border border-[#E2E8F0] bg-white px-2.5 py-1.5 font-mono text-xs text-[#0F172A] focus:border-[#4F46E5] focus:outline-none"
@@ -320,10 +325,10 @@ export const ChaosLabView: React.FC<ChaosLabViewProps> = ({
 
             <label className="block">
               <span className="mb-1 block text-[11px] font-medium text-[#475569]">
-                Model Route
+                模型路由
               </span>
               <select
-                aria-label="Model Route"
+                aria-label="模型路由"
                 value={model}
                 onChange={(e) => setModel(e.target.value)}
                 className="w-full rounded border border-[#E2E8F0] bg-white px-2.5 py-1.5 font-mono text-xs text-[#0F172A] focus:border-[#4F46E5] focus:outline-none"
@@ -345,7 +350,7 @@ export const ChaosLabView: React.FC<ChaosLabViewProps> = ({
                 onChange={(e) => setStream(e.target.checked)}
                 className="rounded border-[#CBD5E1] text-[#4F46E5] focus:ring-[#4F46E5]"
               />
-              Stream (SSE)
+              流式输出（SSE）
             </label>
             <label className="inline-flex cursor-pointer items-center gap-2">
               <input
@@ -354,7 +359,7 @@ export const ChaosLabView: React.FC<ChaosLabViewProps> = ({
                 onChange={(e) => setBypassCache(e.target.checked)}
                 className="rounded border-[#CBD5E1] text-[#4F46E5] focus:ring-[#4F46E5]"
               />
-              Bypass Cache (<code className="font-mono">X-Cache-Bypass</code>)
+              跳过缓存（<code className="font-mono">X-Cache-Bypass</code>）
             </label>
           </div>
 
@@ -363,14 +368,14 @@ export const ChaosLabView: React.FC<ChaosLabViewProps> = ({
               htmlFor="chat-prompt-input"
               className="mb-1 block text-[11px] font-medium text-[#475569]"
             >
-              Prompt
+              提示词（Prompt）
             </label>
             <textarea
               id="chat-prompt-input"
               rows={3}
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
-              placeholder="Enter prompt to test routing, semantic cache, or failover..."
+              placeholder="输入提示词以测试路由调度、语义缓存或自动故障转移..."
               className="w-full rounded border border-[#E2E8F0] bg-white p-2.5 text-xs text-[#0F172A] focus:border-[#4F46E5] focus:outline-none"
             />
           </div>
@@ -383,7 +388,7 @@ export const ChaosLabView: React.FC<ChaosLabViewProps> = ({
               className="inline-flex items-center gap-1.5 rounded bg-[#4F46E5] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[#4338CA] disabled:opacity-50"
             >
               <Send className="h-3.5 w-3.5" />
-              {sending ? "Sending..." : "Send Completion"}
+              {sending ? "发送中..." : "发送对话请求"}
             </button>
           </div>
         </div>
@@ -391,8 +396,8 @@ export const ChaosLabView: React.FC<ChaosLabViewProps> = ({
         {/* Chat Response & Gateway Headers */}
         <div className="rounded-lg border border-[#E2E8F0] bg-white p-4">
           <div className="mb-3 flex items-center justify-between">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
-              Response &amp; Gateway Headers
+            <h4 className="text-xs font-semibold text-[#64748B]">
+              响应内容与网关诊断响应头
             </h4>
             {chatResult && <HttpStatusBadge code={chatResult.status} />}
           </div>
@@ -430,7 +435,7 @@ export const ChaosLabView: React.FC<ChaosLabViewProps> = ({
                 value={chatResult.headers.fallbackCount || "0"}
               />
               <HeaderReadout
-                label="Usage Tokens"
+                label="Token 用量"
                 value={
                   chatResult.usage
                     ? `${chatResult.usage.total_tokens} tok`
@@ -444,10 +449,10 @@ export const ChaosLabView: React.FC<ChaosLabViewProps> = ({
             {sending && streamPreview
               ? streamPreview
               : chatResult?.errorMessage
-              ? `Error: ${chatResult.errorMessage}`
+              ? `错误：${chatResult.errorMessage}`
               : chatResult?.content
               ? chatResult.content
-              : "No response yet. Pick a scenario chip or send a prompt above."}
+              : "暂无响应。请点击上方一键演练场景或输入提示词发送请求。"}
           </div>
         </div>
       </div>
@@ -459,11 +464,10 @@ export const ChaosLabView: React.FC<ChaosLabViewProps> = ({
           <div className="mb-3 flex items-center justify-between">
             <div>
               <h3 className="text-sm font-semibold text-[#0F172A]">
-                Chaos Fault Injection
+                混沌故障注入
               </h3>
               <p className="text-xs text-[#64748B]">
-                Inject upstream HTTP errors, latency spikes, or probabilistic
-                faults
+                向上游节点注入 HTTP 状态码错误、延迟抖动或随机错误率
               </p>
             </div>
             <SlidersHorizontal className="h-4 w-4 text-amber-600" />
@@ -473,10 +477,10 @@ export const ChaosLabView: React.FC<ChaosLabViewProps> = ({
             <div className="flex items-center justify-between gap-2">
               <label className="flex-1">
                 <span className="mb-1 block text-[11px] font-medium text-[#475569]">
-                  Target Provider
+                  目标上游节点
                 </span>
                 <select
-                  aria-label="Target Provider"
+                  aria-label="目标上游节点"
                   value={selectedProvider}
                   onChange={(e) => setSelectedProvider(e.target.value)}
                   className="w-full rounded border border-[#E2E8F0] bg-white px-2.5 py-1.5 font-mono text-xs text-[#0F172A]"
@@ -498,15 +502,15 @@ export const ChaosLabView: React.FC<ChaosLabViewProps> = ({
             <div className="grid grid-cols-3 gap-2">
               <label className="block">
                 <span className="mb-1 block text-[11px] font-medium text-[#475569]">
-                  Force Status
+                  强制状态码
                 </span>
                 <select
-                  aria-label="Force Status"
+                  aria-label="强制状态码"
                   value={forceStatus}
                   onChange={(e) => setForceStatus(e.target.value)}
                   className="w-full rounded border border-[#E2E8F0] bg-white px-2 py-1.5 font-mono text-xs text-[#0F172A]"
                 >
-                  <option value="none">None</option>
+                  <option value="none">无</option>
                   <option value="429">429</option>
                   <option value="502">502</option>
                   <option value="503">503</option>
@@ -515,7 +519,7 @@ export const ChaosLabView: React.FC<ChaosLabViewProps> = ({
 
               <label className="block">
                 <span className="mb-1 block text-[11px] font-medium text-[#475569]">
-                  Extra Latency (ms)
+                  额外延迟 (ms)
                 </span>
                 <input
                   type="number"
@@ -530,7 +534,7 @@ export const ChaosLabView: React.FC<ChaosLabViewProps> = ({
 
               <label className="block">
                 <span className="mb-1 block text-[11px] font-medium text-[#475569]">
-                  Error Rate (0–1)
+                  错误率 (0–1)
                 </span>
                 <input
                   type="number"
@@ -552,7 +556,7 @@ export const ChaosLabView: React.FC<ChaosLabViewProps> = ({
                 className="inline-flex items-center gap-1.5 rounded bg-[#0F172A] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#1E293B] disabled:opacity-50"
               >
                 <Flame className="h-3.5 w-3.5" />
-                Apply Fault
+                应用故障配置
               </button>
               <button
                 type="button"
@@ -561,7 +565,7 @@ export const ChaosLabView: React.FC<ChaosLabViewProps> = ({
                 className="inline-flex items-center gap-1.5 rounded border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-medium text-[#0F172A] hover:bg-[#F8FAFC] disabled:opacity-50"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
-                Reset Circuit
+                重置熔断
               </button>
             </div>
 
@@ -576,11 +580,12 @@ export const ChaosLabView: React.FC<ChaosLabViewProps> = ({
           <div className="mb-3 flex items-center justify-between">
             <div>
               <h3 className="text-sm font-semibold text-[#0F172A]">
-                Async Load Test Runner
+                异步并发压测引擎
               </h3>
               <p className="text-xs text-[#64748B]">
-                Execute concurrent workload via{" "}
-                <code className="font-mono">POST /api/lab/load-test</code>
+                通过{" "}
+                <code className="font-mono">POST /api/lab/load-test</code>{" "}
+                执行并发流量压测
               </p>
             </div>
             <Play className="h-4 w-4 text-[#4F46E5]" />
@@ -589,28 +594,28 @@ export const ChaosLabView: React.FC<ChaosLabViewProps> = ({
           <div className="grid grid-cols-3 gap-2">
             <label className="col-span-3 block sm:col-span-1">
               <span className="mb-1 block text-[11px] font-medium text-[#475569]">
-                Scenario
+                压测场景
               </span>
               <select
-                aria-label="Load Test Scenario"
+                aria-label="压测场景"
                 value={scenario}
                 onChange={(e) =>
                   setScenario(e.target.value as LoadTestScenario)
                 }
-                className="w-full rounded border border-[#E2E8F0] bg-white px-2 py-1.5 font-mono text-xs text-[#0F172A]"
+                className="w-full rounded border border-[#E2E8F0] bg-white px-2 py-1.5 text-xs text-[#0F172A]"
               >
-                <option value="mixed_cache">mixed_cache</option>
-                <option value="failover">failover</option>
-                <option value="rate_limit">rate_limit</option>
+                <option value="mixed_cache">混合缓存</option>
+                <option value="failover">故障转移</option>
+                <option value="rate_limit">限流拦截</option>
               </select>
             </label>
 
             <label className="block">
               <span className="mb-1 block text-[11px] font-medium text-[#475569]">
-                Requests
+                总请求数
               </span>
               <input
-                aria-label="Total Requests"
+                aria-label="总请求数"
                 type="number"
                 min={1}
                 max={100}
@@ -622,10 +627,10 @@ export const ChaosLabView: React.FC<ChaosLabViewProps> = ({
 
             <label className="block">
               <span className="mb-1 block text-[11px] font-medium text-[#475569]">
-                Concurrency
+                并发数
               </span>
               <input
-                aria-label="Concurrency"
+                aria-label="并发数"
                 type="number"
                 min={1}
                 max={20}
@@ -643,7 +648,7 @@ export const ChaosLabView: React.FC<ChaosLabViewProps> = ({
             className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded bg-[#4F46E5] px-3 py-2 text-xs font-medium text-white hover:bg-[#4338CA] disabled:opacity-50"
           >
             <Play className="h-3.5 w-3.5" />
-            {loadRunning ? "Running Async Load Test..." : "Run Load Test"}
+            {loadRunning ? "异步压测执行中..." : "运行异步压测"}
           </button>
 
           {loadError && (
@@ -654,41 +659,45 @@ export const ChaosLabView: React.FC<ChaosLabViewProps> = ({
 
           {loadResult && (
             <div className="mt-3 space-y-2 rounded border border-[#E2E8F0] bg-[#F8FAFC] p-3">
-              <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
-                <span>Result · {loadResult.scenario}</span>
+              <div className="flex items-center justify-between text-[11px] font-semibold text-[#64748B]">
+                <span>
+                  压测结果 ·{" "}
+                  {LOAD_SCENARIO_LABELS[loadResult.scenario] ??
+                    loadResult.scenario}
+                </span>
                 <span className="font-mono tabular-nums text-[#0F172A]">
-                  {loadResult.requests_per_second.toFixed(1)} req/s
+                  {loadResult.requests_per_second.toFixed(1)} QPS
                 </span>
               </div>
               <div className="grid grid-cols-2 gap-2 font-mono text-xs tabular-nums">
                 <StatCell
-                  label="Success"
+                  label="成功数"
                   value={`${loadResult.successful_requests}/${loadResult.total_requests}`}
                 />
                 <StatCell
-                  label="P50 / P95"
+                  label="P50 / P95 延迟"
                   value={`${formatMs(loadResult.p50_latency_ms)} / ${formatMs(
                     loadResult.p95_latency_ms
                   )}`}
                 />
                 <StatCell
-                  label="Exact / Semantic"
+                  label="精确 / 语义命中"
                   value={`${loadResult.cache_counts["HIT-EXACT"] ?? 0} / ${
                     loadResult.cache_counts["HIT-SEMANTIC"] ?? 0
                   } (${formatPct(loadResult.cache_hit_rate)})`}
                 />
                 <StatCell
-                  label="Failovers"
+                  label="故障转移"
                   value={`${loadResult.fallback_count} (${formatPct(
                     loadResult.fallback_recovery_rate
                   )})`}
                 />
                 <StatCell
-                  label="429 Blocked"
+                  label="429 限流拦截"
                   value={String(loadResult.status_429_count)}
                 />
                 <StatCell
-                  label="Duration"
+                  label="总耗时"
                   value={`${loadResult.duration_sec.toFixed(2)}s`}
                 />
               </div>

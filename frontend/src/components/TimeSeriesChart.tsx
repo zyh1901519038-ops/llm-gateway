@@ -52,25 +52,24 @@ export const TimeSeriesChart: React.FC<TimeSeriesChartProps> = ({
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="text-sm font-semibold text-[#0F172A]">
-            Traffic Volume &amp; Cache Absorption (24h Buckets)
+            流量趋势与缓存吸收（24 小时分桶）
           </h3>
           <p className="text-xs text-[#64748B]">
-            Hourly requests, successful completions, and cache hits across all
-            routes
+            各路由每小时请求总量、成功完成数及双层缓存命中统计
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-4 text-xs text-[#475569]">
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-sm bg-[#CBD5E1]" />
-            Total Req
+            总请求
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-sm bg-[#4F46E5]" />
-            Cache Hits
+            缓存命中
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="h-0.5 w-3 bg-[#10B981]" />
-            Successes
+            成功数
           </span>
           <span className="border-l border-[#E2E8F0] pl-3 font-mono tabular-nums text-[#0F172A]">
             P50{" "}
@@ -85,7 +84,7 @@ export const TimeSeriesChart: React.FC<TimeSeriesChartProps> = ({
           viewBox={`0 0 ${width} ${height}`}
           className="h-[180px] w-full min-w-[520px] select-none"
           role="img"
-          aria-label="Hourly request volume and cache hits chart"
+          aria-label="每小时请求量与缓存命中趋势图"
         >
           {/* Horizontal grid lines */}
           {yTicks.map((tick) => {
@@ -183,17 +182,17 @@ export const TimeSeriesChart: React.FC<TimeSeriesChartProps> = ({
         {activeBucket ? (
           <div className="flex flex-wrap items-center gap-4 font-mono tabular-nums text-[#0F172A]">
             <span className="text-[#64748B]">
-              {formatHourLabel(activeBucket.timestamp)} UTC/Local
+              {formatHourLabel(activeBucket.timestamp)} 本地时间
             </span>
-            <span>Req: {activeBucket.requests}</span>
-            <span>OK: {activeBucket.successes}</span>
+            <span>请求：{activeBucket.requests}</span>
+            <span>成功：{activeBucket.successes}</span>
             <span className="text-[#4F46E5]">
-              Cache: {activeBucket.cache_hits}
+              缓存命中：{activeBucket.cache_hits}
             </span>
-            <span>Cost: {formatUsd(activeBucket.cost_usd)}</span>
+            <span>费用：{formatUsd(activeBucket.cost_usd)}</span>
           </div>
         ) : (
-          <span>Hover any hourly bucket to inspect volume and spend.</span>
+          <span>悬停任意小时柱状条查看请求量与费用明细。</span>
         )}
       </div>
     </div>

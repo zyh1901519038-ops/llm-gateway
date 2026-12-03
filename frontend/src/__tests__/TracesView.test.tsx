@@ -35,9 +35,9 @@ describe("TracesView", () => {
     await waitFor(() => {
       expect(within(table).getByText("trace-failov")).toBeInTheDocument();
     });
-    expect(within(table).getByText("HIT-SEMANTIC")).toBeInTheDocument();
-    expect(within(table).getByText("MISS")).toBeInTheDocument();
-    expect(within(table).getByText("+1fb")).toBeInTheDocument();
+    expect(within(table).getByText("语义命中")).toBeInTheDocument();
+    expect(within(table).getByText("未命中")).toBeInTheDocument();
+    expect(within(table).getByText("+1 转移")).toBeInTheDocument();
   });
 
   it("applies cache status and provider filters when querying /api/traces", async () => {
@@ -70,7 +70,7 @@ describe("TracesView", () => {
     });
 
     await user.selectOptions(
-      screen.getByLabelText("Filter by cache status"),
+      screen.getByLabelText("按缓存状态筛选"),
       "HIT-SEMANTIC"
     );
 
@@ -120,14 +120,14 @@ describe("TracesView", () => {
 
     await waitFor(() => {
       expect(
-        screen.getByRole("dialog", { name: /trace detail drawer/i })
+        screen.getByRole("dialog", { name: /请求详情抽屉/ })
       ).toBeInTheDocument();
     });
     expect(
-      screen.getByText(/routing & failover decision chain \(2 attempts\)/i)
+      screen.getByText(/路由与故障转移决策链（2 次上游尝试）/)
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/Error: Injected upstream failure/i)
+      screen.getByText(/错误：Injected upstream failure/)
     ).toBeInTheDocument();
     expect(
       screen.getByText(

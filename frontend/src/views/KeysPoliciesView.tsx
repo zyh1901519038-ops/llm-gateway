@@ -132,7 +132,7 @@ export const KeysPoliciesView: React.FC<KeysPoliciesViewProps> = ({
       await onRefresh();
     } catch (err) {
       setKeyActionError(
-        err instanceof Error ? err.message : "Failed to create key"
+        err instanceof Error ? err.message : "创建虚拟密钥失败"
       );
     } finally {
       setCreatingKey(false);
@@ -158,7 +158,7 @@ export const KeysPoliciesView: React.FC<KeysPoliciesViewProps> = ({
       await onRefresh();
     } catch (err) {
       setKeyActionError(
-        err instanceof Error ? err.message : "Failed to update key"
+        err instanceof Error ? err.message : "更新密钥配额失败"
       );
     }
   };
@@ -170,7 +170,7 @@ export const KeysPoliciesView: React.FC<KeysPoliciesViewProps> = ({
       await onRefresh();
     } catch (err) {
       setKeyActionError(
-        err instanceof Error ? err.message : "Failed to toggle key"
+        err instanceof Error ? err.message : "切换密钥状态失败"
       );
     }
   };
@@ -182,7 +182,7 @@ export const KeysPoliciesView: React.FC<KeysPoliciesViewProps> = ({
       await onRefresh();
     } catch (err) {
       setKeyActionError(
-        err instanceof Error ? err.message : "Failed to delete key"
+        err instanceof Error ? err.message : "删除虚拟密钥失败"
       );
     }
   };
@@ -198,11 +198,11 @@ export const KeysPoliciesView: React.FC<KeysPoliciesViewProps> = ({
         recovery_timeout_sec: Number(recoveryTimeout),
         half_open_max_calls: Number(halfOpenMax),
       });
-      setRoutingMsg("Routing & circuit breaker policy saved.");
+      setRoutingMsg("路由与熔断策略已保存。");
       await onRefresh();
     } catch (err) {
       setRoutingMsg(
-        err instanceof Error ? err.message : "Failed to save routing policy"
+        err instanceof Error ? err.message : "保存路由策略失败"
       );
     } finally {
       setSavingRouting(false);
@@ -220,11 +220,11 @@ export const KeysPoliciesView: React.FC<KeysPoliciesViewProps> = ({
         ttl_seconds: Number(ttlSeconds),
         max_entries: Number(maxEntries),
       });
-      setCacheMsg("Cache configuration updated.");
+      setCacheMsg("双层缓存配置已更新。");
       await onRefresh();
     } catch (err) {
       setCacheMsg(
-        err instanceof Error ? err.message : "Failed to update cache config"
+        err instanceof Error ? err.message : "更新缓存配置失败"
       );
     } finally {
       setSavingCache(false);
@@ -236,11 +236,11 @@ export const KeysPoliciesView: React.FC<KeysPoliciesViewProps> = ({
     setCacheMsg(null);
     try {
       await clearCache();
-      setCacheMsg("Cache entries cleared.");
+      setCacheMsg("缓存条目已清空。");
       await onRefresh();
     } catch (err) {
       setCacheMsg(
-        err instanceof Error ? err.message : "Failed to clear cache"
+        err instanceof Error ? err.message : "清空缓存失败"
       );
     } finally {
       setSavingCache(false);
@@ -256,11 +256,10 @@ export const KeysPoliciesView: React.FC<KeysPoliciesViewProps> = ({
             <KeyRound className="h-4 w-4 text-[#4F46E5]" />
             <div>
               <h3 className="text-sm font-semibold text-[#0F172A]">
-                Virtual API Keys &amp; Quotas
+                虚拟 API Key 与配额管理
               </h3>
               <p className="text-xs text-[#64748B]">
-                Manage per-tenant RPM/TPM token buckets, spend budgets, and key
-                lifecycle
+                管理多租户 RPM/TPM 令牌桶配额、消费预算上限与密钥生命周期
               </p>
             </div>
           </div>
@@ -270,15 +269,15 @@ export const KeysPoliciesView: React.FC<KeysPoliciesViewProps> = ({
             className="inline-flex items-center gap-1.5 rounded bg-[#4F46E5] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#4338CA]"
           >
             <Plus className="h-3.5 w-3.5" />
-            New Virtual Key
+            新建虚拟密钥
           </button>
         </div>
 
         {createdSecret && (
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs text-emerald-800">
             <div>
-              <span className="font-semibold">New API Key Created:</span>{" "}
-              <code className="ml-1 rounded bg-white px-1.5 py-0.5 font-mono text-[11px] text-[#0F172A] border border-emerald-200">
+              <span className="font-semibold">新虚拟密钥已生成：</span>{" "}
+              <code className="ml-1 rounded border border-emerald-200 bg-white px-1.5 py-0.5 font-mono text-[11px] text-[#0F172A]">
                 {createdSecret}
               </code>
             </div>
@@ -289,11 +288,11 @@ export const KeysPoliciesView: React.FC<KeysPoliciesViewProps> = ({
             >
               {copiedId === "created-secret" ? (
                 <>
-                  <Check className="h-3 w-3" /> Copied
+                  <Check className="h-3 w-3" /> 已复制
                 </>
               ) : (
                 <>
-                  <Copy className="h-3 w-3" /> Copy Secret
+                  <Copy className="h-3 w-3" /> 复制密钥
                 </>
               )}
             </button>
@@ -307,26 +306,26 @@ export const KeysPoliciesView: React.FC<KeysPoliciesViewProps> = ({
           >
             <label className="sm:col-span-2">
               <span className="mb-1 block text-[11px] font-medium text-[#475569]">
-                Key Name
+                密钥名称
               </span>
               <input
                 type="text"
                 required
-                aria-label="Key Name"
+                aria-label="密钥名称"
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
-                placeholder="e.g. Staging Service"
+                placeholder="例如：预发环境服务"
                 className="w-full rounded border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs text-[#0F172A]"
               />
             </label>
             <label>
               <span className="mb-1 block text-[11px] font-medium text-[#475569]">
-                RPM Limit
+                RPM 上限
               </span>
               <input
                 type="number"
                 min={1}
-                aria-label="RPM Limit"
+                aria-label="RPM 上限"
                 value={newRpm}
                 onChange={(e) => setNewRpm(Number(e.target.value))}
                 className="w-full rounded border border-[#E2E8F0] bg-white px-2.5 py-1.5 font-mono text-xs tabular-nums"
@@ -334,12 +333,12 @@ export const KeysPoliciesView: React.FC<KeysPoliciesViewProps> = ({
             </label>
             <label>
               <span className="mb-1 block text-[11px] font-medium text-[#475569]">
-                TPM Limit
+                TPM 上限
               </span>
               <input
                 type="number"
                 min={1}
-                aria-label="TPM Limit"
+                aria-label="TPM 上限"
                 value={newTpm}
                 onChange={(e) => setNewTpm(Number(e.target.value))}
                 className="w-full rounded border border-[#E2E8F0] bg-white px-2.5 py-1.5 font-mono text-xs tabular-nums"
@@ -348,13 +347,13 @@ export const KeysPoliciesView: React.FC<KeysPoliciesViewProps> = ({
             <div className="flex items-end gap-2">
               <label className="flex-1">
                 <span className="mb-1 block text-[11px] font-medium text-[#475569]">
-                  Budget ($)
+                  预算上限 ($)
                 </span>
                 <input
                   type="number"
                   min={0}
                   step={0.5}
-                  aria-label="Budget USD"
+                  aria-label="预算上限"
                   value={newBudget}
                   onChange={(e) => setNewBudget(Number(e.target.value))}
                   className="w-full rounded border border-[#E2E8F0] bg-white px-2.5 py-1.5 font-mono text-xs tabular-nums"
@@ -363,9 +362,9 @@ export const KeysPoliciesView: React.FC<KeysPoliciesViewProps> = ({
               <button
                 type="submit"
                 disabled={creatingKey}
-                className="rounded bg-[#0F172A] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#1E293B] disabled:opacity-50"
+                className="whitespace-nowrap rounded bg-[#0F172A] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#1E293B] disabled:opacity-50"
               >
-                Create
+                创建
               </button>
             </div>
           </form>
@@ -380,13 +379,13 @@ export const KeysPoliciesView: React.FC<KeysPoliciesViewProps> = ({
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[11px] font-medium uppercase tracking-wider text-[#64748B]">
-                <th className="px-4 py-2.5">Name / Prefix</th>
+              <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[11px] font-medium text-[#64748B]">
+                <th className="px-4 py-2.5">名称 / 前缀</th>
                 <th className="px-3 py-2.5">RPM</th>
                 <th className="px-3 py-2.5">TPM</th>
-                <th className="px-3 py-2.5">Spend / Budget</th>
-                <th className="px-3 py-2.5">Status</th>
-                <th className="px-4 py-2.5 text-right">Actions</th>
+                <th className="px-3 py-2.5">已用 / 预算</th>
+                <th className="px-3 py-2.5">状态</th>
+                <th className="px-4 py-2.5 text-right">操作</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E2E8F0]">
@@ -400,7 +399,7 @@ export const KeysPoliciesView: React.FC<KeysPoliciesViewProps> = ({
                         <span>{k.prefix}•••</span>
                         <button
                           type="button"
-                          title="Copy key prefix"
+                          title="复制密钥前缀"
                           onClick={() => copyText(k.prefix, k.id)}
                           className="text-[#64748B] hover:text-[#0F172A]"
                         >
@@ -417,7 +416,7 @@ export const KeysPoliciesView: React.FC<KeysPoliciesViewProps> = ({
                         <input
                           type="number"
                           min={1}
-                          aria-label={`Edit RPM for ${k.name}`}
+                          aria-label={`编辑 ${k.name} 的 RPM`}
                           value={editRpm}
                           onChange={(e) => setEditRpm(Number(e.target.value))}
                           className="w-20 rounded border border-[#CBD5E1] px-1.5 py-0.5 text-xs"
@@ -431,7 +430,7 @@ export const KeysPoliciesView: React.FC<KeysPoliciesViewProps> = ({
                         <input
                           type="number"
                           min={1}
-                          aria-label={`Edit TPM for ${k.name}`}
+                          aria-label={`编辑 ${k.name} 的 TPM`}
                           value={editTpm}
                           onChange={(e) => setEditTpm(Number(e.target.value))}
                           className="w-24 rounded border border-[#CBD5E1] px-1.5 py-0.5 text-xs"
@@ -446,7 +445,7 @@ export const KeysPoliciesView: React.FC<KeysPoliciesViewProps> = ({
                           type="number"
                           min={0}
                           step={0.5}
-                          aria-label={`Edit budget for ${k.name}`}
+                          aria-label={`编辑 ${k.name} 的预算`}
                           value={editBudget}
                           onChange={(e) =>
                             setEditBudget(Number(e.target.value))
@@ -463,13 +462,13 @@ export const KeysPoliciesView: React.FC<KeysPoliciesViewProps> = ({
                       <button
                         type="button"
                         onClick={() => toggleActive(k)}
-                        className={`rounded border px-2 py-0.5 font-mono text-[11px] font-medium ${
+                        className={`whitespace-nowrap rounded border px-2 py-0.5 text-[11px] font-medium ${
                           k.active
                             ? "border-emerald-200 bg-emerald-50 text-emerald-700"
                             : "border-slate-200 bg-slate-100 text-slate-600"
                         }`}
                       >
-                        {k.active ? "ACTIVE" : "DISABLED"}
+                        {k.active ? "已启用" : "已禁用"}
                       </button>
                     </td>
                     <td className="px-4 py-2.5 text-right">
@@ -481,14 +480,14 @@ export const KeysPoliciesView: React.FC<KeysPoliciesViewProps> = ({
                               onClick={() => saveEdit(k.id)}
                               className="rounded bg-[#4F46E5] px-2 py-1 text-[11px] font-medium text-white hover:bg-[#4338CA]"
                             >
-                              Save
+                              保存
                             </button>
                             <button
                               type="button"
                               onClick={() => setEditingKeyId(null)}
                               className="rounded border border-[#E2E8F0] bg-white px-2 py-1 text-[11px] text-[#475569]"
                             >
-                              Cancel
+                              取消
                             </button>
                           </>
                         ) : (
@@ -497,12 +496,12 @@ export const KeysPoliciesView: React.FC<KeysPoliciesViewProps> = ({
                             onClick={() => startEdit(k)}
                             className="rounded border border-[#E2E8F0] bg-white px-2 py-1 text-[11px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
                           >
-                            Edit
+                            编辑
                           </button>
                         )}
                         <button
                           type="button"
-                          aria-label={`Delete ${k.name}`}
+                          aria-label={`删除 ${k.name}`}
                           onClick={() => handleDeleteKey(k.id)}
                           className="rounded border border-rose-200 bg-white p-1 text-rose-600 hover:bg-rose-50"
                         >
@@ -530,10 +529,10 @@ export const KeysPoliciesView: React.FC<KeysPoliciesViewProps> = ({
               <Route className="h-4 w-4 text-[#4F46E5]" />
               <div>
                 <h3 className="text-sm font-semibold text-[#0F172A]">
-                  Routing &amp; Circuit Breaker Policy
+                  路由与熔断策略配置
                 </h3>
                 <p className="text-xs text-[#64748B]">
-                  Live configuration via <code className="font-mono">PUT /api/routing</code>
+                  通过 <code className="font-mono">PUT /api/routing</code> 实时生效
                 </p>
               </div>
             </div>
@@ -542,30 +541,30 @@ export const KeysPoliciesView: React.FC<KeysPoliciesViewProps> = ({
           <div className="grid grid-cols-2 gap-3">
             <label className="col-span-2">
               <span className="mb-1 block text-[11px] font-medium text-[#475569]">
-                Routing Strategy
+                路由策略
               </span>
               <select
-                aria-label="Routing Strategy"
+                aria-label="路由策略"
                 value={policy}
                 onChange={(e) => setPolicy(e.target.value as RoutingPolicy)}
                 className="w-full rounded border border-[#E2E8F0] bg-white px-2.5 py-1.5 font-mono text-xs text-[#0F172A]"
               >
-                <option value="priority">priority (Ordered Failover)</option>
-                <option value="weighted">weighted (Traffic Split)</option>
+                <option value="priority">priority（优先级顺序故障转移）</option>
+                <option value="weighted">weighted（加权流量分流）</option>
                 <option value="lowest_latency">
-                  lowest_latency (EWMA Adaptive)
+                  lowest_latency（EWMA 最低延迟自适应）
                 </option>
               </select>
             </label>
 
             <label>
               <span className="mb-1 block text-[11px] font-medium text-[#475569]">
-                Failure Threshold
+                熔断失败阈值
               </span>
               <input
                 type="number"
                 min={1}
-                aria-label="Failure Threshold"
+                aria-label="熔断失败阈值"
                 value={failureThreshold}
                 onChange={(e) => setFailureThreshold(Number(e.target.value))}
                 className="w-full rounded border border-[#E2E8F0] px-2.5 py-1.5 font-mono text-xs tabular-nums"
@@ -574,13 +573,13 @@ export const KeysPoliciesView: React.FC<KeysPoliciesViewProps> = ({
 
             <label>
               <span className="mb-1 block text-[11px] font-medium text-[#475569]">
-                Recovery Timeout (sec)
+                熔断恢复冷却（秒）
               </span>
               <input
                 type="number"
                 min={0}
                 step={1}
-                aria-label="Recovery Timeout"
+                aria-label="熔断恢复冷却"
                 value={recoveryTimeout}
                 onChange={(e) => setRecoveryTimeout(Number(e.target.value))}
                 className="w-full rounded border border-[#E2E8F0] px-2.5 py-1.5 font-mono text-xs tabular-nums"
@@ -589,12 +588,12 @@ export const KeysPoliciesView: React.FC<KeysPoliciesViewProps> = ({
 
             <label className="col-span-2">
               <span className="mb-1 block text-[11px] font-medium text-[#475569]">
-                Half-Open Probe Max Calls
+                半开探测最大请求数
               </span>
               <input
                 type="number"
                 min={1}
-                aria-label="Half-Open Probe Max Calls"
+                aria-label="半开探测最大请求数"
                 value={halfOpenMax}
                 onChange={(e) => setHalfOpenMax(Number(e.target.value))}
                 className="w-full rounded border border-[#E2E8F0] px-2.5 py-1.5 font-mono text-xs tabular-nums"
@@ -612,7 +611,7 @@ export const KeysPoliciesView: React.FC<KeysPoliciesViewProps> = ({
               className="inline-flex items-center gap-1.5 rounded bg-[#0F172A] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#1E293B] disabled:opacity-50"
             >
               <Save className="h-3.5 w-3.5" />
-              Save Routing Policy
+              保存路由策略
             </button>
           </div>
         </form>
@@ -627,10 +626,10 @@ export const KeysPoliciesView: React.FC<KeysPoliciesViewProps> = ({
               <Database className="h-4 w-4 text-emerald-600" />
               <div>
                 <h3 className="text-sm font-semibold text-[#0F172A]">
-                  Dual-Layer Cache Configuration
+                  双层缓存配置与统计
                 </h3>
                 <p className="text-xs text-[#64748B]">
-                  Exact SHA-256 + Semantic Vector Similarity Cache
+                  SHA-256 精确缓存 + 纯 NumPy 语义向量相似度缓存
                 </p>
               </div>
             </div>
@@ -640,7 +639,7 @@ export const KeysPoliciesView: React.FC<KeysPoliciesViewProps> = ({
               onClick={handleClearCache}
               className="rounded border border-rose-200 bg-white px-2.5 py-1 text-[11px] font-medium text-rose-700 hover:bg-rose-50 disabled:opacity-50"
             >
-              Clear Cache
+              清空缓存
             </button>
           </div>
 
@@ -648,7 +647,7 @@ export const KeysPoliciesView: React.FC<KeysPoliciesViewProps> = ({
             <div className="grid grid-cols-4 gap-2 rounded border border-[#E2E8F0] bg-[#F8FAFC] p-2.5 font-mono text-xs tabular-nums">
               <div>
                 <div className="font-sans text-[10px] text-[#64748B]">
-                  Entries
+                  缓存条目
                 </div>
                 <div className="font-semibold text-[#0F172A]">
                   {cacheStats.entries}
@@ -656,7 +655,7 @@ export const KeysPoliciesView: React.FC<KeysPoliciesViewProps> = ({
               </div>
               <div>
                 <div className="font-sans text-[10px] text-[#64748B]">
-                  Exact Hits
+                  精确命中
                 </div>
                 <div className="font-semibold text-emerald-700">
                   {cacheStats.exact_hits}
@@ -664,7 +663,7 @@ export const KeysPoliciesView: React.FC<KeysPoliciesViewProps> = ({
               </div>
               <div>
                 <div className="font-sans text-[10px] text-[#64748B]">
-                  Semantic
+                  语义命中
                 </div>
                 <div className="font-semibold text-[#4F46E5]">
                   {cacheStats.semantic_hits}
@@ -672,7 +671,7 @@ export const KeysPoliciesView: React.FC<KeysPoliciesViewProps> = ({
               </div>
               <div>
                 <div className="font-sans text-[10px] text-[#64748B]">
-                  Hit Rate
+                  总命中率
                 </div>
                 <div className="font-semibold text-[#0F172A]">
                   {formatPct(cacheStats.hit_rate)}
@@ -689,19 +688,19 @@ export const KeysPoliciesView: React.FC<KeysPoliciesViewProps> = ({
                 onChange={(e) => setCacheEnabled(e.target.checked)}
                 className="rounded border-[#CBD5E1] text-[#4F46E5]"
               />
-              Enable Dual-Layer Response Cache
+              启用双层响应缓存
             </label>
 
             <label>
               <span className="mb-1 block text-[11px] font-medium text-[#475569]">
-                Similarity (0–1)
+                相似度阈值 (0–1)
               </span>
               <input
                 type="number"
                 min={0}
                 max={1}
                 step={0.01}
-                aria-label="Similarity Threshold"
+                aria-label="语义相似度阈值"
                 value={similarityThreshold}
                 onChange={(e) => setSimilarityThreshold(Number(e.target.value))}
                 className="w-full rounded border border-[#E2E8F0] px-2.5 py-1.5 font-mono text-xs tabular-nums"
@@ -710,12 +709,12 @@ export const KeysPoliciesView: React.FC<KeysPoliciesViewProps> = ({
 
             <label>
               <span className="mb-1 block text-[11px] font-medium text-[#475569]">
-                TTL (sec)
+                TTL（秒）
               </span>
               <input
                 type="number"
                 min={1}
-                aria-label="Cache TTL"
+                aria-label="缓存过期时间"
                 value={ttlSeconds}
                 onChange={(e) => setTtlSeconds(Number(e.target.value))}
                 className="w-full rounded border border-[#E2E8F0] px-2.5 py-1.5 font-mono text-xs tabular-nums"
@@ -724,12 +723,12 @@ export const KeysPoliciesView: React.FC<KeysPoliciesViewProps> = ({
 
             <label>
               <span className="mb-1 block text-[11px] font-medium text-[#475569]">
-                Max Entries
+                最大条目数
               </span>
               <input
                 type="number"
                 min={1}
-                aria-label="Max Entries"
+                aria-label="最大缓存条目数"
                 value={maxEntries}
                 onChange={(e) => setMaxEntries(Number(e.target.value))}
                 className="w-full rounded border border-[#E2E8F0] px-2.5 py-1.5 font-mono text-xs tabular-nums"
@@ -747,7 +746,7 @@ export const KeysPoliciesView: React.FC<KeysPoliciesViewProps> = ({
               className="inline-flex items-center gap-1.5 rounded bg-[#0F172A] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#1E293B] disabled:opacity-50"
             >
               <Save className="h-3.5 w-3.5" />
-              Save Cache Config
+              保存缓存配置
             </button>
           </div>
         </form>

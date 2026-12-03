@@ -47,14 +47,14 @@ describe("ChaosLabView", () => {
       <ChaosLabView providers={mockProviders} onDataChanged={onDataChanged} />
     );
 
-    await user.click(screen.getByRole("button", { name: /send completion/i }));
+    await user.click(screen.getByRole("button", { name: /发送对话请求/ }));
 
     await waitFor(() => {
       expect(
         screen.getByText("Circuit breakers recover via half-open probes.")
       ).toBeInTheDocument();
     });
-    expect(screen.getByText("HIT-SEMANTIC")).toBeInTheDocument();
+    expect(screen.getByText("语义命中")).toBeInTheDocument();
     expect(screen.getAllByText("primary-gpt4o").length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText("2.5 ms")).toBeInTheDocument();
     expect(screen.getByText("30 tok")).toBeInTheDocument();
@@ -99,7 +99,7 @@ describe("ChaosLabView", () => {
     render(<ChaosLabView providers={mockProviders} onDataChanged={vi.fn()} />);
 
     await user.click(
-      screen.getByRole("button", { name: /outage failover test/i })
+      screen.getByRole("button", { name: /主节点宕机故障转移/ })
     );
 
     await waitFor(() => {
@@ -126,8 +126,8 @@ describe("ChaosLabView", () => {
 
     render(<ChaosLabView providers={mockProviders} onDataChanged={vi.fn()} />);
 
-    await user.selectOptions(screen.getByLabelText("Force Status"), "503");
-    await user.click(screen.getByRole("button", { name: /apply fault/i }));
+    await user.selectOptions(screen.getByLabelText("强制状态码"), "503");
+    await user.click(screen.getByRole("button", { name: /应用故障配置/ }));
 
     await waitFor(() => {
       expect(fetchMock).toHaveBeenCalledWith(
@@ -154,10 +154,10 @@ describe("ChaosLabView", () => {
 
     render(<ChaosLabView providers={mockProviders} onDataChanged={vi.fn()} />);
 
-    await user.click(screen.getByRole("button", { name: /run load test/i }));
+    await user.click(screen.getByRole("button", { name: /运行异步压测/ }));
 
     await waitFor(() => {
-      expect(screen.getByText("23.5 req/s")).toBeInTheDocument();
+      expect(screen.getByText("23.5 QPS")).toBeInTheDocument();
     });
     expect(screen.getByText("20/20")).toBeInTheDocument();
     expect(screen.getByText(/6 \/ 8 \(70\.0%\)/)).toBeInTheDocument();

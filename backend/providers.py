@@ -320,6 +320,21 @@ def mock_answer(request: ChatRequest) -> str:
             "使用异步 I/O 重叠网络等待，通过信号量限制并发。设置超时、传递取消信号，"
             "并将高计算量任务移出事件循环。",
         ),
+        (
+            ("routing", "failover", "fallback", "路由", "故障转移", "加权"),
+            "Weighted routing splits traffic across healthy providers by configured weights, "
+            "while automatic failover skips open circuits and retries the next eligible upstream "
+            "when retryable errors such as HTTP 429, 502, or 503 occur.",
+            "加权路由按预设权重在健康上游节点间分流流量；当主节点出现 HTTP 429/502/503 等可重试故障时，"
+            "自动 Fallback 会记录失败并立即切换至下一候选上游，熔断打开后直接绕过故障节点保障高可用。",
+        ),
+        (
+            ("ttft", "latency", "首字", "延迟"),
+            "Measure TTFT from request admission to the first streamed content delta, "
+            "and track end-to-end P50/P95 latency across cached and upstream paths separately.",
+            "TTFT（首字延迟）从网关接收入站请求计时至首个 SSE 增量内容到达；"
+            "建议区分缓存命中路径与上游透传路径分别统计 P50/P95 延迟分位数。",
+        ),
     )
     for keywords, english, translated in topics:
         if any(word in query for word in keywords):

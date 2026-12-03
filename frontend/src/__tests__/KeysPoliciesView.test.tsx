@@ -39,9 +39,9 @@ describe("KeysPoliciesView", () => {
       />
     );
 
-    await user.click(screen.getByRole("button", { name: /new virtual key/i }));
-    await user.type(screen.getByLabelText("Key Name"), "Staging App");
-    await user.click(screen.getByRole("button", { name: /^create$/i }));
+    await user.click(screen.getByRole("button", { name: /新建虚拟密钥/ }));
+    await user.type(screen.getByLabelText("密钥名称"), "Staging App");
+    await user.click(screen.getByRole("button", { name: /^创建$/ }));
 
     await waitFor(() => {
       expect(
@@ -76,13 +76,13 @@ describe("KeysPoliciesView", () => {
       />
     );
 
-    const editButtons = screen.getAllByRole("button", { name: /^edit$/i });
+    const editButtons = screen.getAllByRole("button", { name: /^编辑$/ });
     await user.click(editButtons[0]);
 
-    const rpmInput = screen.getByLabelText("Edit RPM for Production");
+    const rpmInput = screen.getByLabelText("编辑 Production 的 RPM");
     await user.clear(rpmInput);
     await user.type(rpmInput, "240");
-    await user.click(screen.getByRole("button", { name: /^save$/i }));
+    await user.click(screen.getByRole("button", { name: /^保存$/ }));
 
     await waitFor(() => {
       expect(fetchMock).toHaveBeenCalledWith(
@@ -95,7 +95,7 @@ describe("KeysPoliciesView", () => {
     });
 
     await user.click(
-      screen.getByRole("button", { name: "Delete Rate-limit demo" })
+      screen.getByRole("button", { name: "删除 Rate-limit demo" })
     );
     await waitFor(() => {
       expect(fetchMock).toHaveBeenCalledWith(
@@ -125,11 +125,11 @@ describe("KeysPoliciesView", () => {
     );
 
     await user.selectOptions(
-      screen.getByLabelText("Routing Strategy"),
+      screen.getByLabelText("路由策略"),
       "lowest_latency"
     );
     await user.click(
-      screen.getByRole("button", { name: /save routing policy/i })
+      screen.getByRole("button", { name: /保存路由策略/ })
     );
 
     await waitFor(() => {
@@ -167,7 +167,7 @@ describe("KeysPoliciesView", () => {
     );
 
     await user.click(
-      screen.getByRole("button", { name: /save cache config/i })
+      screen.getByRole("button", { name: /保存缓存配置/ })
     );
     await waitFor(() => {
       expect(fetchMock).toHaveBeenCalledWith(
@@ -176,7 +176,7 @@ describe("KeysPoliciesView", () => {
       );
     });
 
-    await user.click(screen.getByRole("button", { name: /clear cache/i }));
+    await user.click(screen.getByRole("button", { name: /清空缓存/ }));
     await waitFor(() => {
       expect(fetchMock).toHaveBeenCalledWith(
         "/api/cache/clear",
